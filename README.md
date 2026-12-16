@@ -8,7 +8,7 @@ Une page sobre pour montrer vos projets et votre CV, hébergée gratuitement par
 2. Nommez le dépôt exactement `VOTRE-COMPTE.github.io` (par exemple `marie-dupont.github.io`), laissez-le **public**, créez-le.
 3. Dans votre nouveau dépôt : **Settings** → **Pages** → Source : *Deploy from a branch* → Branch : `main`, dossier `/ (root)` → **Save**.
 4. Attendez une minute. Votre page est à l'adresse `https://VOTRE-COMPTE.github.io`.
-5. Ouvrez `index.html` dans GitHub (crayon « Edit ») ou en local, remplacez *Prénom Nom*, les liens, les projets, et validez (« Commit changes »). La page se met à jour seule.
+5. Ouvrez `index.html` dans GitHub (crayon « Edit ») ou en local pour personnaliser les textes et les liens, puis validez (« Commit changes »). La page se met à jour seule.
 
 Si vous préférez une adresse secondaire (`https://VOTRE-COMPTE.github.io/portfolio`), nommez le dépôt `portfolio` au lieu de `VOTRE-COMPTE.github.io` : tout le reste est identique.
 
@@ -19,8 +19,8 @@ Si vous préférez une adresse secondaire (`https://VOTRE-COMPTE.github.io/portf
 | `index.html` | la page d'accueil : qui vous êtes, vos projets, votre parcours, vos compétences, votre contact |
 | `style.css` | la mise en page, façon CV LaTeX (moderncv) : fond blanc, une couleur d'accent bleu marine, dates et intitulés dans une colonne de gauche, une seule colonne sur téléphone, version imprimable sur une feuille ; vous n'avez pas besoin d'y toucher |
 | `fonts/` | la police Computer Modern Unicode Sans (CMU Sans Serif), licence SIL Open Font License (`fonts/OFL-CMU.txt`) ; à garder avec le site |
-| `projets/score-defaut.html` | une fiche de projet sur le gabarit du cours ; copiez-la pour chaque projet |
-| `cv/cv.pdf` | un CV d'exemple « CV à venir », à remplacer par le vôtre sous le même nom (voir `cv/README.md`) |
+| `projets/score-defaut.html` | une fiche détaillée d’expérience ; adaptez-la ou dupliquez-la pour chaque nouvelle expérience |
+| `cv/cv.pdf` | le CV actuel de Morgane Pansiot au format PDF (voir `cv/README.md`) |
 
 ## Ce qui fait la différence pour un recruteur
 
