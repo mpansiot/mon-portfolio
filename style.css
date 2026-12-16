@@ -61,6 +61,7 @@ main a, .links a { color: var(--accent); text-underline-offset: 0.15em; }
 .skills { border-collapse: collapse; width: 100%; table-layout: fixed; }
 .skills th { width: calc(var(--left) + var(--gap)); padding: 0.35rem var(--gap) 0.35rem 0; text-align: right; vertical-align: top; font-weight: 400; color: var(--ink-2); }
 .skills td { padding: 0.35rem 0; vertical-align: top; }
+.cv-preview { display: block; width: 100%; height: 52rem; margin-top: 0.75rem; border: 1px solid var(--rule); }
 
 footer { padding: 1.5rem 1.25rem 3rem; font-size: 0.85rem; color: var(--ink-2); }
 footer p { margin: 0; padding-top: 0.75rem; border-top: 1px solid var(--rule); }
