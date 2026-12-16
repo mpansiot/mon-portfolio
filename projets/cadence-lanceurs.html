@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévoir les ruptures de cadence des lanceurs spatiaux · Morgane Pansiot</title>
+<meta name="description" content="Fiche du projet DDEFI : données de lancement, prévision des ruptures de cadence et aide à la décision pour réserver une place de secours.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="masthead">
+  <p class="kicker"><a href="../index.html#projets">← Retour aux projets</a></p>
+  <h1>Prévoir les ruptures de cadence des lanceurs spatiaux</h1>
+  <p class="lead">Projet DDEFI · Centrale Méditerranée · Travail en équipe</p>
+  <p class="lead">Concevoir et évaluer une alerte destinée à aider le directeur des opérations d’Orbis Placement — entreprise fictive — à décider chaque mois s’il faut réserver une place de lancement de secours pour les trois mois suivants.</p>
+</header>
+
+<main>
+<section>
+  <h2><span class="num">1</span>La décision à éclairer</h2>
+  <p>Pour chaque famille de lanceurs ayant effectué au moins quatre tentatives au cours des douze derniers mois, le directeur des opérations de lancement prend sa décision en fin de mois : réserver une place secondaire sur un autre lanceur, ou ne rien faire.</p>
+  <p>La cible vaut 1 si la famille n’effectue aucune tentative de lancement orbital — réussie ou non — pendant les trois mois suivants. Le projet cherche à estimer ce risque pour informer la décision, sans la prendre à la place du directeur des opérations.</p>
+  <table class="skills">
+    <tr><th>Fausse alerte</th><td>Réserver une place inutilement : coût estimé à environ 50&nbsp;000&nbsp;€.</td></tr>
+    <tr><th>Non-détection</th><td>Ne pas réserver alors qu’un trou de cadence survient : coût estimé à environ 400&nbsp;000&nbsp;€.</td></tr>
+    <tr><th>Seuil théorique</th><td>Sur des probabilités calibrées, réserver si le risque estimé dépasse 50 / (50 + 400), soit environ 11&nbsp;%. Le seuil doit ensuite être ajusté sur la validation.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Les données</h2>
+  <p>Le projet exploite le catalogue <a href="https://planet4589.org/space/gcat" target="_blank" rel="noopener">GCAT — General Catalog of Artificial Space Objects</a> de Jonathan McDowell, et notamment le fichier <code>launch.tsv</code> (version du 2 novembre 2026), sous licence CC BY.</p>
+  <p>Le périmètre couvre les tentatives de lancement orbital de 1995 à octobre 2026. La table de travail, de janvier 2000 à juillet 2026, rassemble 2&nbsp;454 observations famille-mois pour 41 familles, dont 513 trous de cadence (21&nbsp;%). Les années 1995 à 1999 servent à initialiser les fenêtres glissantes de douze mois.</p>
+  <table class="skills">
+    <tr><th>Apprentissage</th><td>1&nbsp;631 observations · 23&nbsp;% de trous de cadence</td></tr>
+    <tr><th>Validation</th><td>283 observations · 17&nbsp;% de positifs</td></tr>
+    <tr><th>Test</th><td>482 observations · 14&nbsp;% de positifs</td></tr>
+  </table>
+  <p>Les données ne contiennent ni carnets de commandes ni calendriers prévisionnels. Le regroupement des variantes en familles repose sur des règles appliquées au champ <code>LV_Type</code>, revues manuellement; certaines dates historiques ne sont connues qu’au mois près.</p>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Modèles et évaluation</h2>
+  <p>La référence simple signale un trou de cadence lorsque la famille n’a effectué aucune tentative au cours des deux derniers mois. Elle est comparée à une régression logistique fondée sur la cadence passée, les échecs récents, l’ancienneté du lanceur et le mois de l’année. Les probabilités sont calibrées et le seuil choisi sur la validation. Un modèle de gradient boosting n’est retenu que s’il réduit le coût sur cette même validation.</p>
+  <p>La métrique de décision est le coût total : 50&nbsp;000&nbsp;€ par fausse alerte et 400&nbsp;000&nbsp;€ par non-détection. Sur la validation, les règles constantes de référence coûtent 11,75&nbsp;M€ si l’on réserve toujours, et 19,20&nbsp;M€ si l’on ne réserve jamais. Le modèle ne sera utile que s’il fait mieux que la meilleure de ces règles.</p>
+  <p>Le suivi statistique comprend log-loss, score de Brier, PR-AUC et ROC-AUC. Comme la validation ne compte que 48 positifs, les estimations de coût sont accompagnées d’intervalles de confiance calculés par bootstrap par mois. L’exactitude seule est peu informative ici : la règle « ne jamais réserver » atteint 83&nbsp;% d’exactitude tout en ayant un coût supérieur.</p>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Validation et garde-fous</h2>
+  <p>Les données sont séparées dans le temps, avec un embargo de trois mois entre les blocs pour éviter le chevauchement des fenêtres cibles :</p>
+  <table class="skills">
+    <tr><th>Apprentissage</th><td>Janvier 2000 à septembre 2019</td></tr>
+    <tr><th>Validation</th><td>Janvier 2020 à septembre 2022</td></tr>
+    <tr><th>Test final</th><td>Janvier 2023 à juillet 2026, ouvert une seule fois en fin de projet</td></tr>
+  </table>
+  <p>Le modèle exclut toute information postérieure au mois de décision, les calendriers prévisionnels et annonces publiques, ainsi que l’identifiant ou le nom de la famille de lanceurs. Des tests automatisés contrôlent l’absence de fuite temporelle et la séparation des blocs.</p>
+  <p>Aucune donnée personnelle n’est traitée. L’outil constitue une aide à la décision : il peut émettre une alerte, mais le directeur des opérations reste responsable de la décision et de sa validation.</p>
+  <p>La cadence seule ne permet pas de prévoir un accident soudain : par exemple, l’explosion de Falcon 9 en septembre 2016 n’était pas déductible des données disponibles en août 2016. Le taux de trous de cadence diminue également au fil des périodes, 29 trous correspondent à des retraits définitifs et les familles chinoises représentent 30&nbsp;% des observations.</p>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Avancement et ressources</h2>
+  <p>Le cahier des charges est le premier jalon. Le modèle de référence, le choix du seuil et l’analyse d’ablation sont prévus pour le 29 janvier 2027; le modèle final, le code et la présentation sont prévus avant la soutenance.</p>
+  <p class="links"><a href="https://github.com/arlerymatthis/PROJET_Data_DDEFI_001" target="_blank" rel="noopener">Dépôt du projet sur GitHub</a> · <a href="https://github.com/arlerymatthis/PROJET_Data_DDEFI_001/blob/main/docs/cahier-des-charges.md" target="_blank" rel="noopener">Cahier des charges</a> · <a href="../index.html">Portfolio</a></p>
+</section>
+</main>
+
+<footer><p>Morgane Pansiot · Projet DDEFI · <a href="../index.html">portfolio</a></p></footer>
+</body>
+</html>
